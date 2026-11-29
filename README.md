@@ -1,7 +1,15 @@
-# Nihal
+# Jasmine & Nihal
 
-Homepage with a "Nihal's Bookshelf" tab. The bookshelf (in `bookshelf/`) is a personal library of books that shaped how I think: a 3D shelf where each book turns to show its cover when clicked.
+Plain HTML/CSS/JS with no build step, hosted on GitHub Pages.
 
-Plain HTML/CSS/JS with no build step. Edit `bookshelf/books.js` to change the site name, add books, or write notes.
+| Tab | Folder | Edit |
+|---|---|---|
+| Nihal's Bookshelf | `bookshelf/` | `bookshelf/books.js` |
+| Jasmine's Bookshelf | `jasmine-bookshelf/` | `jasmine-bookshelf/books.js` |
+| Travel | `travel/` | add `<li>` items in `travel/index.html` |
+| Art | `art/` | add `<li>` items in `art/index.html` |
 
-Run locally: open `index.html`, or `python3 -m http.server 8000` and visit http://localhost:8000.
+Both bookshelves share the same code (`bookshelf/styles.css` and `bookshelf/app.js`); each has its own `books.js`.
+The homepage, Travel and Art share `site.css`. To add a tab, add a link in the `<nav class="tabs">` of `index.html`, `travel/index.html` and `art/index.html`.
+
+Run locally: `python3 -m http.server 8000` and visit http://localhost:8000.
