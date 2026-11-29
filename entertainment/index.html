@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Entertainment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../site.css" />
+</head>
+<body>
+  <nav class="tabs">
+    <a class="tab" href="../bookshelf/">Nihal's Bookshelf</a>
+    <a class="tab" href="../jasmine-bookshelf/">Jasmine's Bookshelf</a>
+    <a class="tab" href="../travel/">Travel</a>
+    <a class="tab" href="../art/">Art</a>
+    <a class="tab" href="../entertainment/" aria-current="page">Entertainment</a>
+  </nav>
+
+  <main class="page">
+    <h1>Entertainment</h1>
+    <!-- Add entries as list items, e.g. <li>Kyoto, Japan — 2025</li> -->
+    <ul class="list"></ul>
+  </main>
+  <script>document.querySelector(".tab[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });</script>
+</body>
+</html>
