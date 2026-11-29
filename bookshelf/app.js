@@ -6,7 +6,7 @@
   $("#brand").textContent = SITE.name.toUpperCase();
   $("#tagline").textContent = `[ ${SITE.tagline.toUpperCase()} ]`;
   $("#count").textContent = `[ ${BOOKS.length} ${BOOKS.length === 1 ? "BOOK" : "BOOKS"} ]`;
-  document.title = `${SITE.name} — Library`;
+  document.title = SITE.name;
 
   $("#themeToggle").addEventListener("click", () => {
     const root = document.documentElement;

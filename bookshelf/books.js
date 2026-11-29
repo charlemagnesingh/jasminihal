@@ -18,7 +18,7 @@
  */
 
 const SITE = {
-  name: "Your Name",
+  name: "Nihal's Bookshelf",
   tagline: "Books that shaped how I think",
   mark: "✦",
 };
