@@ -60,17 +60,6 @@ body {
   letter-spacing: 0.04em;
 }
 
-/* named sections within a list page (e.g. Skills: Nihal / Jasmine) */
-.section + .section { margin-top: 48px; }
-.section h2 {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-weight: 500;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin: 0 0 10px;
-}
-
 @media (max-width: 480px) {
   .tabs { padding: 12px 12px 0; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tab { flex: none; white-space: nowrap; padding: 8px 10px 7px; font-size: 12px; letter-spacing: 0.04em; }
