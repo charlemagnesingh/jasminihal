@@ -3,20 +3,64 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jasmine &amp; Nihal</title>
+  <title>Nihal &amp; Jasmine</title>
+  <meta name="description" content="A little house in a hill. Open the door to find our bookshelves." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="site.css" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root { --fg: #f1e6d0; --dim: rgba(241, 230, 208, .55); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #05070d; overflow: hidden; }
+    body { color: var(--fg); font-family: "IBM Plex Mono", ui-monospace, monospace; -webkit-font-smoothing: antialiased; }
+    canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    .ui { position: fixed; z-index: 2; pointer-events: none; }
+    .ui a, .ui button { pointer-events: auto; }
+    .top { top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+    .top .brand { opacity: .8; }
+    .top a, .top button { color: inherit; text-decoration: none; opacity: .65; transition: opacity .2s; font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .top a:hover, .top button:hover { opacity: 1; }
+    .top nav { display: flex; gap: 18px; }
+    #outside[hidden] { display: none; }
+    .top > *, .top nav > * { white-space: nowrap; }
+    @media (max-width: 480px) { .top { font-size: 10.5px; letter-spacing: .05em; padding: 12px; } .top nav { gap: 10px; } }
+    .intro { inset: 0; display: grid; place-items: center; text-align: center; padding: 0 24px; }
+    .intro p { font-family: "Instrument Serif", serif; font-style: italic; font-size: clamp(26px, 4.4vw, 52px); line-height: 1.15; margin: 0; opacity: 0; transition: opacity 2.2s ease; text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+    .intro p.show { opacity: .92; }
+    .hint { left: 0; right: 0; bottom: 28px; text-align: center; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); opacity: 0; transition: opacity 1s ease, color .3s; }
+    .hint.show { opacity: 1; }
+    .hint.hot { color: var(--fg); }
+    .hint .name { display: block; font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; letter-spacing: 0; font-size: clamp(28px, 3.6vw, 42px); color: var(--fg); margin-bottom: 4px; min-height: 1.2em; }
+    #veil { position: fixed; inset: 0; z-index: 3; background: #05070d; opacity: 1; pointer-events: none; }
+    .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; z-index: 4; background: #0b0b0b; }
+    .fallback a { color: var(--fg); display: block; font-family: "Instrument Serif", serif; font-size: 34px; margin: 10px 0; }
+    .nojs .fallback, .nogl .fallback { display: grid; }
+  </style>
 </head>
 <body>
-  <nav class="tabs">
-    <a class="tab" href="bookshelf/">Nihal's Bookshelf</a>
-    <a class="tab" href="jasmine-bookshelf/">Jasmine's Bookshelf</a>
-    <a class="tab" href="travel/">Travel</a>
-    <a class="tab" href="art/">Art</a>
-    <a class="tab" href="entertainment/">Entertainment</a>
-    <a class="tab" href="skills/">Skills to Be Acquired</a>
-  </nav>
+  <canvas id="scene"></canvas>
+
+  <div class="ui top">
+    <span class="brand">Nihal &amp; Jasmine</span>
+    <nav>
+      <button id="outside" type="button" hidden>[ Step outside ]</button>
+      <a href="home/">[ Other rooms ]</a>
+    </nav>
+  </div>
+
+  <div class="ui intro"><p id="introLine">Somewhere past the edge of the map…</p></div>
+  <div class="ui hint" id="hint"><span class="name" id="hintName"></span><span id="hintText">[ Click the door ]</span></div>
+  <div id="veil"></div>
+
+  <div class="fallback">
+    <div>
+      <a href="bookshelf/">Nihal's Bookshelf</a>
+      <a href="jasmine-bookshelf/">Jasmine's Bookshelf</a>
+      <a href="home/" style="font-size:20px">Other rooms</a>
+    </div>
+  </div>
+
+  <script type="module" src="cottage.js"></script>
+  <noscript><style>.fallback { display: grid; }</style></noscript>
 </body>
 </html>
