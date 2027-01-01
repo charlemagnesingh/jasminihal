@@ -3,8 +3,8 @@
 Plain HTML/CSS/JS with no build step, hosted on GitHub Pages.
 
 The whole site is one page (`index.html` + `cottage.js`): a little house in a hill at night.
-Click the round door to go inside a cozy, candlelit round room (`room.js`, plants in `plants.js`,
-the Bengal cat in `cat.js`, shared helpers in `lib.js`). Everything in the room is clickable:
+Click the round door to go inside a cozy, candlelit round room (`room.js`, the Bengal cat in `cat.js`,
+shared helpers in `lib.js`, model and texture loading in `assets.js`). Everything in the room is clickable:
 
 - the two bookshelves → Nihal's and Jasmine's shelves
 - the vintage map on the wall and the globe → Travel
@@ -20,7 +20,20 @@ so you can link straight to a section, and Back or Esc returns to the room.
 The section pages themselves live in their folders (`bookshelf/`, `travel/`, …) and are only shown inside that panel;
 opening one directly takes you to the room with it open.
 
-Three.js is included in `vendor/` (MIT license), so nothing loads from a CDN.
+Three.js and N8AO (ambient occlusion) are included in `vendor/` (both MIT license), so nothing loads from a CDN.
+
+## Models and textures
+
+The furniture, plants, props, wood, leather, fur and plaster are photoscanned assets from
+[Poly Haven](https://polyhaven.com) (CC0: free to use for anything, no credit required, but thank you Poly Haven).
+They are compressed into `assets/` (`models/*.glb` with WebP textures, `tex/*.webp`, and the
+`env/*.hdr` photographed room used for reflections), about 22 MB in all, loaded in the background while you are still outside.
+The things made for this room (the monkey sconces, bear-skin rug, cat, map, record player, model plane,
+candles and covers) are built in code.
+
+To add another Poly Haven model: download its glTF, compress it with
+`npx @gltf-transform/cli optimize in.gltf assets/models/Name.glb --compress quantize --texture-compress webp --texture-size 1024`,
+then in `room.js` add `model("Name", group, { fit: heightInMetres })`.
 
 ## Editing the lists
 

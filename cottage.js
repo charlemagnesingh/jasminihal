@@ -11,7 +11,11 @@ import { EffectComposer } from "./vendor/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "./vendor/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
+import { ShaderPass } from "./vendor/jsm/postprocessing/ShaderPass.js";
 import { RoomEnvironment } from "./vendor/jsm/environments/RoomEnvironment.js";
+import { RGBELoader } from "./vendor/jsm/loaders/RGBELoader.js";
+import { N8AOPass } from "./vendor/n8ao/N8AO.js";
+import { manager, setAnisotropy } from "./assets.js";
 import { rng, fbm, canvasTex, speckle } from "./lib.js";
 import { buildRoom, setGlow } from "./room.js";
 
@@ -306,18 +310,50 @@ const flyGeo = new THREE.BufferGeometry();
 // ══════════════════════════════════════════════════════════════════════════
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+const loadingEl = document.getElementById("loading");
+manager.onProgress = (url, n, total) => { if (loadingEl) loadingEl.textContent = `Lighting the candles… ${Math.round((n / total) * 100)}%`; };
+manager.onLoad = () => loadingEl && loadingEl.classList.add("done");
 const room = buildRoom(envTex);
 const int = room.scene;
+// reflections inside come from a real photographed room (a wood-panelled reading room)
+new RGBELoader(manager).load("assets/env/reading_room_1k.hdr", (hdr) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  int.environment = pmrem.fromEquirectangular(hdr).texture;
+  hdr.dispose();
+});
 const camI = new THREE.PerspectiveCamera(52, 1, 0.05, 60);
 if (/[?&]debug\b/.test(location.search)) window.__cottage = { room, camI, view: () => view };
 
 // ── post-processing: a soft glow around lamps, candles and fairy lights ───
+// Inside, ambient occlusion darkens the creases where things meet (under furniture, between
+// books, in the corners) which is most of what makes a render read as a real room.
 const composer = new EffectComposer(renderer);
 const renderPass = new RenderPass(ext, camE);
+const ao = new N8AOPass(int, camI, innerWidth, innerHeight);
+Object.assign(ao.configuration, { aoRadius: 0.55, distanceFalloff: 0.6, intensity: 3.2, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10, halfRes: true, gammaCorrection: false, color: new THREE.Color(0x0a0603) });
+ao.enabled = false;
+if (matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 600) Object.assign(ao.configuration, { aoSamples: 8, denoiseSamples: 4 });   // lighter on phones
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.5, 0.95);
+// a gentle lens vignette and a little film grain, applied after tone mapping
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, amount: { value: 1 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, amount; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 d = vUv - 0.5; float v = smoothstep(0.85, 0.2, length(d * vec2(1.0, 0.8)));
+      c.rgb *= mix(1.0, 0.55 + 0.45 * v, amount);
+      c.rgb += (h(vUv * 913.0 + fract(time) * 71.0) - 0.5) * 0.028 * amount;
+      gl_FragColor = c;
+    }`,
+});
 composer.addPass(renderPass);
+composer.addPass(ao);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+composer.addPass(grade);
 
 // ══════════════════════════════════════════════════════════════════════════
 //  STATE + INTERACTION
@@ -335,7 +371,12 @@ const view = { yaw: 0, pitch: -0.05, yawT: 0, pitchT: -0.05 };
 let lookOverride = null;     // a point to stare at while walking up to something
 const lookPoint = new THREE.Vector3();
 
-function setScene(s, c) { scene = s; camera = c; renderPass.scene = s; renderPass.camera = c; bloom.strength = s === ext ? 0.45 : 0.5; }
+function setScene(s, c) {
+  scene = s; camera = c; renderPass.scene = s; renderPass.camera = c;
+  const inside = s === int;
+  renderPass.enabled = !inside; ao.enabled = inside;   // the AO pass renders the room itself
+  bloom.strength = inside ? 0.38 : 0.45; grade.uniforms.amount.value = inside ? 1 : 0.6;
+}
 
 function yawMax() {
   const hfov = 2 * Math.atan(Math.tan((camI.fov * Math.PI) / 360) * camI.aspect);
@@ -347,6 +388,7 @@ function resize() {
   renderer.setSize(w, h, false);
   composer.setPixelRatio(Math.min(devicePixelRatio, 2));
   composer.setSize(w, h);
+  ao.setSize(w * Math.min(devicePixelRatio, 2), h * Math.min(devicePixelRatio, 2));
   for (const c of [camE, camI]) c.aspect = w / h;
   // widen the view on tall (phone) screens
   const narrow = Math.max(0, 1.1 - w / h);
@@ -554,6 +596,7 @@ function frame() {
   }
 
   // while a section is open the room is only a blurred backdrop, so draw it less often
+  grade.uniforms.time.value = t;
   if (mode !== "panel" || (frameNo++ & 3) === 0) composer.render(dt);
   requestAnimationFrame(frame);
 }

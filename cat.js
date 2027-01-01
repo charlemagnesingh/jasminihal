@@ -6,6 +6,7 @@
  */
 import * as THREE from "three";
 import { rng, canvasTex, mat } from "./lib.js";
+import { pbr } from "./assets.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -42,10 +43,13 @@ const stripesTex = (bands, tipDark) => canvasTex(128, 256, (g, w, h) => {
 });
 
 export function bengalCat() {
-  const coat = mat({ map: coatTex(7), roughness: 0.85, envMapIntensity: 0.15 });
-  const legM = mat({ map: stripesTex(5, false), roughness: 0.85, envMapIntensity: 0.15 });
-  const tailM = mat({ map: stripesTex(7, true), roughness: 0.85, envMapIntensity: 0.15 });
-  const cream = mat({ color: 0xead6b0, roughness: 0.9 });
+  // short, soft fur: a real fur surface texture for the bumps, and sheen for the way light slides off it
+  const furN = pbr("curly_teddy_natural", { repeat: [5, 5] }).normalMap;
+  const fur = (map, color = 0xffffff) => new THREE.MeshPhysicalMaterial({ map, color, normalMap: furN, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.88, sheen: 0.7, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffe2b0), envMapIntensity: 0.15 });
+  const coat = fur(coatTex(7));
+  const legM = fur(stripesTex(5, false));
+  const tailM = fur(stripesTex(7, true));
+  const cream = fur(null, 0xead6b0);
   const pink = mat({ color: 0xb86f66, roughness: 0.6 });
   const dark = mat({ color: 0x120c08, roughness: 0.4 });
   const eyeM = mat({ color: 0x8fae3c, roughness: 0.15, emissive: 0x1a2408, envMapIntensity: 1.2 });
