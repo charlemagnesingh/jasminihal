@@ -6,7 +6,7 @@
   <title>Entertainment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../site.css" />
 </head>
 <body>
@@ -19,14 +19,33 @@
     <a class="tab" href="../skills/">Skills to Be Acquired</a>
   </nav>
 
-  <main class="page">
+  <main class="page wide">
     <h1>Entertainment</h1>
-    <!-- Add entries as list items, e.g. <li>Kyoto, Japan — 2025</li> -->
-    <ul class="list">
-      <li>Watch Dune 3</li>
-      <li>Finish Dune 2</li>
-    </ul>
+    <section class="section" id="music"><h2>Music <span class="count"></span></h2><div class="covers vinyl" data-list="MUSIC" data-kind="vinyl"></div></section>
+    <section class="section" id="movies"><h2>Movies <span class="count"></span></h2><div class="covers" data-list="MOVIES" data-kind="dvd"></div></section>
+    <section class="section" id="tv"><h2>TV shows <span class="count"></span></h2><div class="covers" data-list="TV" data-kind="dvd"></div></section>
   </main>
   <script>document.querySelector(".tab[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });</script>
+  <script type="module">
+    import * as E from "../data/entertainment.js";
+    import { drawCover, loadCoverImage } from "../data/covers.js";
+    const renders = [];
+    for (const box of document.querySelectorAll(".covers")) {
+      const items = E[box.dataset.list] || [], kind = box.dataset.kind;
+      box.parentElement.querySelector(".count").textContent = items.length ? `(${items.length})` : "";
+      for (const item of items) {
+        const fig = document.createElement("figure"); fig.className = "cover"; fig.style.margin = "0";
+        const cv = document.createElement("canvas"); cv.width = 400; cv.height = kind === "vinyl" ? 400 : 568;
+        const t = document.createElement("div"); t.className = "t"; t.textContent = item.title;
+        const n = document.createElement("div"); n.className = "n"; n.textContent = [item.artist, item.note].filter(Boolean).join(" · ");
+        fig.append(cv, t, n); box.appendChild(fig);
+        const render = (img) => drawCover(cv.getContext("2d"), cv.width, cv.height, item, kind, img);
+        render(null); renders.push(render);
+        loadCoverImage(item, "../").then((img) => { if (img) { render(img); renders.splice(renders.indexOf(render), 1); } });
+      }
+    }
+    document.fonts.ready.then(() => renders.forEach((r) => r(null)));
+  </script>
+
 </body>
 </html>
