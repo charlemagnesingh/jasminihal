@@ -2,18 +2,25 @@
 
 Plain HTML/CSS/JS with no build step, hosted on GitHub Pages.
 
-The front page (`index.html` + `cottage.js`) is a 3D scene: a little house in a hill at night.
-Click the round door to go inside a cozy round room (`room.js`, plants in `plants.js`, shared helpers in `lib.js`).
-Everything in the room is clickable and leads to its page:
+The whole site is one page (`index.html` + `cottage.js`): a little house in a hill at night.
+Click the round door to go inside a cozy, candlelit round room (`room.js`, plants in `plants.js`,
+the Bengal cat in `cat.js`, shared helpers in `lib.js`). Everything in the room is clickable:
 
 - the two bookshelves → Nihal's and Jasmine's shelves
 - the vintage map on the wall and the globe → Travel
+- the easel → Art
 - the craftsman's workbench (one object per skill: a model plane, a brush and ink set, …) → Skills
 - the record player and the shelf of records → Music
 - the DVD cabinet (Movies on the top ledge, TV shows below) → Movies / TV
+- the cat → it sits down and purrs
+
+Each section opens in a panel over the room (`panel.js`), with the room still glowing behind it.
+The address follows along (`/#nihal`, `/#jasmine`, `/#travel`, `/#art`, `/#skills`, `/#music`, `/#movies`, `/#tv`),
+so you can link straight to a section, and Back or Esc returns to the room.
+The section pages themselves live in their folders (`bookshelf/`, `travel/`, …) and are only shown inside that panel;
+opening one directly takes you to the room with it open.
 
 Three.js is included in `vendor/` (MIT license), so nothing loads from a CDN.
-The tabbed page with every section lives at `home/` ("Other rooms").
 
 ## Editing the lists
 
@@ -33,6 +40,6 @@ To find a pin's position, look up the place's latitude and longitude (positive f
 
 Shelf names, links and book colors for the room are in `SHELVES` at the top of `room.js`.
 The bookshelves share `bookshelf/styles.css` and `bookshelf/app.js`; the other pages share `site.css`.
-To add a tab, add a link in the `<nav class="tabs">` of `home/index.html` and each section's `index.html`.
+To add a section, add it to `SECTIONS` in `panel.js` and give something in the room a `section:` in `room.js`.
 
 Run locally: `python3 -m http.server 8000` and visit http://localhost:8000.

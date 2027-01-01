@@ -8,16 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../site.css" />
+  <script>if (self === top) location.replace("../#" + "travel"); else { document.documentElement.classList.add("embed"); addEventListener("keydown", (e) => { if (e.key === "Escape") parent.postMessage("close-panel", location.origin); }); }</script>
 </head>
 <body>
-  <nav class="tabs">
-    <a class="tab" href="../bookshelf/">Nihal's Bookshelf</a>
-    <a class="tab" href="../jasmine-bookshelf/">Jasmine's Bookshelf</a>
-    <a class="tab" href="../travel/" aria-current="page">Travel</a>
-    <a class="tab" href="../art/">Art</a>
-    <a class="tab" href="../entertainment/">Entertainment</a>
-    <a class="tab" href="../skills/">Skills to Be Acquired</a>
-  </nav>
 
   <main class="page wide">
     <h1>Travel</h1>
@@ -27,7 +20,6 @@
       <section><h2><span class="dot" style="--c:#24477a"></span>Want to go</h2><ul class="list" id="want"></ul></section>
     </div>
   </main>
-  <script>document.querySelector(".tab[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });</script>
   <script type="module">
     import { PLACES } from "../data/travel.js";
     import { drawMap, PIN_COLORS } from "../data/map.js";

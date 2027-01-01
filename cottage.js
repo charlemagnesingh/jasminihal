@@ -309,6 +309,7 @@ const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 const room = buildRoom(envTex);
 const int = room.scene;
 const camI = new THREE.PerspectiveCamera(52, 1, 0.05, 60);
+if (/[?&]debug\b/.test(location.search)) window.__cottage = { room, camI, view: () => view };
 
 // ── post-processing: a soft glow around lamps, candles and fairy lights ───
 const composer = new EffectComposer(renderer);
@@ -321,7 +322,7 @@ composer.addPass(new OutputPass());
 // ══════════════════════════════════════════════════════════════════════════
 //  STATE + INTERACTION
 // ══════════════════════════════════════════════════════════════════════════
-let mode = "outside";        // outside | opening | inside | leaving
+let mode = "outside";        // outside | opening | inside | focus (walking up to something) | panel (a section is open) | leaving
 let scene = ext, camera = camE;
 let hovered = null;
 const mouse = new THREE.Vector2(0, 0), target = new THREE.Vector2(0, 0), ndc = new THREE.Vector2(-9, -9);
@@ -400,6 +401,7 @@ canvas.addEventListener("click", (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   const hit = pick();
   if (mode === "outside" && hit === "door") openDoor();
+  else if (mode === "inside" && hit && hit.action) { hit.action(); setHint(hit.label, hit.done || hit.sub, true); }
   else if (mode === "inside" && hit) goTo(hit);
   else if (mode === "inside" && coarse) { hovered && setGlow(hovered.obj, false); hovered = null; setHint("", insideHint()); }
 });
@@ -414,7 +416,7 @@ function updateHover() {
     doorMat.emissive.setHex(hit ? 0x1a2a10 : 0x000000);
     setHint("", hit ? "[ Open the door ]" : "[ Click the door ]", !!hit);
   } else if (mode === "inside") {
-    if (hit) { setGlow(hit.obj, true); setHint(hit.label, `${hit.sub} →`, true); }
+    if (hit) { setGlow(hit.obj, true); setHint(hit.label, hit.action ? hit.sub : `${hit.sub} →`, true); }
     else setHint("", insideHint());
   }
 }
@@ -451,7 +453,7 @@ async function openDoor() {
   await fadeVeil(1, 0, 1.4);
 }
 
-function enterInside(instant) {
+function enterInside(instant, keepHash) {
   setScene(int, camI); mode = "inside"; lookOverride = null;
   view.yaw = view.yawT = 0; view.pitch = view.pitchT = -0.05;
   camPosI.set(0, 1.62, instant ? 2.3 : 4.2);
@@ -460,20 +462,43 @@ function enterInside(instant) {
   introLine.classList.remove("show");
   setHint("", insideHint());
   hint.classList.add("show");
-  history.replaceState(null, "", "#inside");
+  if (!keepHash) history.replaceState(null, "", "#inside");
 }
 
+// walk up to the thing that was clicked, then open its section over the room
+let backFrom = null;
 async function goTo(h) {
-  mode = "leaving"; hint.classList.remove("show"); canvas.style.cursor = "default";
+  mode = "focus"; hint.classList.remove("show"); canvas.style.cursor = "default";
+  if (hovered && hovered.obj) setGlow(hovered.obj, false);
+  hovered = null;
   const from = camPosI.clone(), lookFrom = lookPoint.clone();
   const f = h.focus, dir = from.clone().sub(f).setY(0).normalize();
-  const to = f.clone().add(dir.multiplyScalar(1.4)); to.y = Math.max(1.2, f.y + 0.15);
+  const to = f.clone().add(dir.multiplyScalar(2.2)); to.y = Math.max(1.25, f.y + 0.1);
+  backFrom = { pos: from, look: lookFrom };
   lookOverride = lookFrom.clone();
-  tween(1.3, (k) => { camPosI.lerpVectors(from, to, k); lookOverride.lerpVectors(lookFrom, f, k); });
-  await wait(0.6);
-  await fadeVeil(0, 1, 0.7, "#0a0a0a");
-  location.href = h.href;
+  tween(1.1, (k) => { camPosI.lerpVectors(from, to, k); lookOverride.lerpVectors(lookFrom, f, k); });
+  await wait(0.75);
+  Panel.open(h.section);
 }
+
+Panel.onopen = () => {
+  if (mode === "outside" || mode === "opening" || mode === "leaving") { tweens.length = 0; enterInside(true, true); setVeil(0); }
+  mode = "panel";
+  hint.classList.remove("show");
+  if (hovered && hovered.obj) setGlow(hovered.obj, false);
+  hovered = null; canvas.style.cursor = "default";
+};
+Panel.onclose = async () => {
+  if (mode !== "panel") return;
+  mode = "focus";
+  if (backFrom && lookOverride) {
+    const from = camPosI.clone(), lookFrom = lookOverride.clone(), b = backFrom;
+    await tween(1.0, (k) => { camPosI.lerpVectors(from, b.pos, k); lookOverride.lerpVectors(lookFrom, b.look, k); });
+  }
+  backFrom = null; lookOverride = null;
+  mode = "inside";
+  setHint("", insideHint()); hint.classList.add("show");
+};
 
 outsideBtn.addEventListener("click", async () => {
   if (mode !== "inside") return;
@@ -490,19 +515,9 @@ outsideBtn.addEventListener("click", async () => {
   await fadeVeil(1, 0, 1);
 });
 
-// coming back with the browser's back button
-addEventListener("pageshow", (e) => {
-  if (e.persisted && mode === "leaving") {
-    tweens.length = 0;
-    if (hovered && hovered.obj) setGlow(hovered.obj, false);
-    hovered = null;
-    enterInside(true);
-    setVeil(0);
-  }
-});
-
 // ── loop ──────────────────────────────────────────────────────────────────
 const clock = new THREE.Clock();
+let frameNo = 0;
 function frame() {
   const dt = Math.min(0.1, clock.getDelta()), t = clock.elapsedTime;
 
@@ -535,10 +550,11 @@ function frame() {
       camI.position.y + Math.tan(view.pitch) * 4,
       camI.position.z - Math.cos(view.yaw) * 4);
     camI.lookAt(lookOverride || lookPoint);
-    room.update(t, dt);
+    room.update(t, dt, camI);
   }
 
-  composer.render(dt);
+  // while a section is open the room is only a blurred backdrop, so draw it less often
+  if (mode !== "panel" || (frameNo++ & 3) === 0) composer.render(dt);
   requestAnimationFrame(frame);
 }
 
@@ -555,5 +571,6 @@ function frame() {
 })();
 
 requestAnimationFrame(frame);
-if (location.hash === "#inside") { enterInside(true); fadeVeil(1, 0, 0.9, "#0a0a0a"); }
+if (Panel.current) { enterInside(true, true); mode = "panel"; hint.classList.remove("show"); fadeVeil(1, 0, 0.9, "#0a0a0a"); }
+else if (location.hash === "#inside") { enterInside(true); fadeVeil(1, 0, 0.9, "#0a0a0a"); }
 else intro();

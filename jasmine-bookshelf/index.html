@@ -9,15 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../bookshelf/styles.css" />
-  <script>
-    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
+  <script>if (self === top) location.replace("../#jasmine"); else { document.documentElement.classList.add("embed"); addEventListener("keydown", (e) => { if (e.key === "Escape") parent.postMessage("close-panel", location.origin); }); }</script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="../#inside" id="brand">JASMINE'S BOOKSHELF</a>
+    <span class="brand" id="brand">JASMINE'S BOOKSHELF</span>
     <nav class="nav">
-      <a class="count home" href="../#inside">[ HOME ]</a>
       <span class="count" id="count">[ 0 BOOKS ]</span>
     </nav>
   </header>

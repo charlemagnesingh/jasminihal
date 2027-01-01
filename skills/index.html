@@ -8,22 +8,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../site.css" />
+  <script>if (self === top) location.replace("../#" + "skills"); else { document.documentElement.classList.add("embed"); addEventListener("keydown", (e) => { if (e.key === "Escape") parent.postMessage("close-panel", location.origin); }); }</script>
 </head>
 <body>
-  <nav class="tabs">
-    <a class="tab" href="../bookshelf/">Nihal's Bookshelf</a>
-    <a class="tab" href="../jasmine-bookshelf/">Jasmine's Bookshelf</a>
-    <a class="tab" href="../travel/">Travel</a>
-    <a class="tab" href="../art/">Art</a>
-    <a class="tab" href="../entertainment/">Entertainment</a>
-    <a class="tab" href="../skills/" aria-current="page">Skills to Be Acquired</a>
-  </nav>
 
   <main class="page">
     <h1>Skills to Be Acquired</h1>
     <ul class="list" id="skills"></ul>
   </main>
-  <script>document.querySelector(".tab[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });</script>
   <script type="module">
     import { SKILLS } from "../data/skills.js";
     const ul = document.getElementById("skills");

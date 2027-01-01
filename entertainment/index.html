@@ -8,16 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../site.css" />
+  <script>if (self === top) location.replace("../#" + (location.hash.slice(1) || "movies")); else { document.documentElement.classList.add("embed"); addEventListener("keydown", (e) => { if (e.key === "Escape") parent.postMessage("close-panel", location.origin); }); }</script>
 </head>
 <body>
-  <nav class="tabs">
-    <a class="tab" href="../bookshelf/">Nihal's Bookshelf</a>
-    <a class="tab" href="../jasmine-bookshelf/">Jasmine's Bookshelf</a>
-    <a class="tab" href="../travel/">Travel</a>
-    <a class="tab" href="../art/">Art</a>
-    <a class="tab" href="../entertainment/" aria-current="page">Entertainment</a>
-    <a class="tab" href="../skills/">Skills to Be Acquired</a>
-  </nav>
 
   <main class="page wide">
     <h1>Entertainment</h1>
@@ -25,7 +18,6 @@
     <section class="section" id="movies"><h2>Movies <span class="count"></span></h2><div class="covers" data-list="MOVIES" data-kind="dvd"></div></section>
     <section class="section" id="tv"><h2>TV shows <span class="count"></span></h2><div class="covers" data-list="TV" data-kind="dvd"></div></section>
   </main>
-  <script>document.querySelector(".tab[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });</script>
   <script type="module">
     import * as E from "../data/entertainment.js";
     import { drawCover, loadCoverImage } from "../data/covers.js";

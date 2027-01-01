@@ -232,3 +232,8 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   :root { --dur: 0.01s; }
 }
+
+/* ── shown inside the cottage room (in a panel over the 3D scene) ── */
+.embed body { background: transparent; }
+.embed .theme { display: none; }
+.embed .top { border-bottom-color: rgba(236, 235, 230, 0.35); }

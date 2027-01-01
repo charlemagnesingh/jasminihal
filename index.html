@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Nihal &amp; Jasmine</title>
-  <meta name="description" content="A little house in a hill. Open the door to find our bookshelves." />
+  <meta name="description" content="A little house in a hill. Open the door to find our bookshelves, our map, records and more." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -34,6 +34,18 @@
     .hint .name { display: block; max-width: 900px; margin-left: auto; margin-right: auto; font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; letter-spacing: 0; font-size: clamp(28px, 3.6vw, 42px); color: var(--fg); margin-bottom: 4px; min-height: 1.2em; }
     @media (max-width: 480px) { .hint { font-size: 10.5px; letter-spacing: .06em; } }
     #veil { position: fixed; inset: 0; z-index: 3; background: #05070d; opacity: 1; pointer-events: none; }
+    #panel { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: rgba(10, 7, 4, .74); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); opacity: 0; transform: translateY(18px); transition: opacity .45s ease, transform .45s ease; }
+    #panel.open { opacity: 1; transform: none; }
+    #panel[hidden] { display: none; }
+    #panel .bar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid rgba(241, 230, 208, .18); }
+    #panel .brand { opacity: .8; white-space: nowrap; }
+    #panelClose { color: var(--fg); background: none; border: 0; padding: 4px 0; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: .75; white-space: nowrap; }
+    #panelClose:hover { opacity: 1; }
+    #panelFrames { position: relative; flex: 1; }
+    #panelFrames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+    @media (max-width: 480px) { #panel .bar { font-size: 10.5px; letter-spacing: .05em; padding: 10px 12px; } }
+    .fallback { overflow: auto; }
+    .nogl #panel, .nojs #panel { z-index: 6; }
     .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; z-index: 4; background: #0b0b0b; }
     .fallback a { color: var(--fg); display: block; font-family: "Instrument Serif", serif; font-size: 34px; margin: 10px 0; }
     .nojs .fallback, .nogl .fallback { display: grid; }
@@ -46,7 +58,6 @@
     <span class="brand">Nihal &amp; Jasmine</span>
     <nav>
       <button id="outside" type="button" hidden>[ Step outside ]</button>
-      <a href="home/">[ Other rooms ]</a>
     </nav>
   </div>
 
@@ -54,14 +65,28 @@
   <div class="ui hint" id="hint"><span class="name" id="hintName"></span><span id="hintText">[ Click the door ]</span></div>
   <div id="veil"></div>
 
+  <section id="panel" hidden aria-label="Section">
+    <div class="bar">
+      <span class="brand">Nihal &amp; Jasmine</span>
+      <button id="panelClose" type="button">[ Back to the room ]</button>
+    </div>
+    <div id="panelFrames"></div>
+  </section>
+
   <div class="fallback">
     <div>
-      <a href="bookshelf/">Nihal's Bookshelf</a>
-      <a href="jasmine-bookshelf/">Jasmine's Bookshelf</a>
-      <a href="home/" style="font-size:20px">Other rooms</a>
+      <a href="#nihal">Nihal's Bookshelf</a>
+      <a href="#jasmine">Jasmine's Bookshelf</a>
+      <a href="#travel">Travel</a>
+      <a href="#art">Art</a>
+      <a href="#music">Music</a>
+      <a href="#movies">Movies</a>
+      <a href="#tv">TV Shows</a>
+      <a href="#skills">Skills to Be Acquired</a>
     </div>
   </div>
 
+  <script src="panel.js"></script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
   <script type="module" src="cottage.js"></script>
   <noscript><style>.fallback { display: grid; }</style></noscript>
